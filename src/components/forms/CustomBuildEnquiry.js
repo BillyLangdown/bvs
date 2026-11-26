@@ -4,6 +4,8 @@ import { useState, useCallback, useEffect, useRef } from "react";
 import Image from "next/image";
 import { GoogleReCaptchaProvider, useGoogleReCaptcha } from "react-google-recaptcha-v3";
 import { FormPrivacyNote } from "./FormPrivacyNote";
+import { QuantityField } from "./QuantityField";
+import { parseQuantity } from "@/lib/quantity";
 
 /* ── Shared input styles ───────────────────────────────────────────────── */
 
@@ -233,18 +235,19 @@ function useSubmit({ type, buildPayload, requiredFields }) {
 ══════════════════════════════════════════════════════════════════════════ */
 
 function CoilForm() {
-  const [v, setV] = useState({ firstName: "", lastName: "", email: "", phone: "", coilType: "", faceHeight: "", faceWidth: "", rows: "", finSpacing: "", connections: "", notes: "", image: null });
+  const [v, setV] = useState({ firstName: "", lastName: "", email: "", phone: "", quantity: "", coilType: "", faceHeight: "", faceWidth: "", rows: "", finSpacing: "", connections: "", notes: "", image: null });
   const [step, setStep] = useState(1);
   const set = (k, val) => setV((p) => ({ ...p, [k]: val }));
   const canNext = v.firstName.trim() && v.lastName.trim() && v.email.trim() && v.phone.trim();
 
   const { status, errorMsg, canSubmit, onSubmit } = useSubmit({
     type: "coil",
-    requiredFields: [v.firstName, v.lastName, v.email, v.phone, v.coilType],
+    requiredFields: [v.firstName, v.lastName, v.email, v.phone, parseQuantity(v.quantity) ?? "", v.coilType],
     buildPayload: () => ({
       name: `${v.firstName} ${v.lastName}`,
       email: v.email,
       phone: v.phone,
+      quantity: parseQuantity(v.quantity),
       enquiry: [
         "Custom Build Enquiry: Heating/Cooling Coil",
         `Coil type: ${v.coilType}`,
@@ -269,6 +272,7 @@ function CoilForm() {
       </div>
 
       <div className={step === 1 ? "hidden sm:contents" : "contents"}>
+        <QuantityField id="custom-build-quantity" value={v.quantity} onChange={(val) => set("quantity", val)} />
         <Field label="Coil type" required>
           <Select value={v.coilType} onChange={(val) => set("coilType", val)} placeholder="Select coil type…" options={["Hot water", "Chilled water", "DX refrigerant", "Steam", "Heat recovery"]} />
         </Field>
@@ -298,18 +302,19 @@ function CoilForm() {
 ══════════════════════════════════════════════════════════════════════════ */
 
 function BatteryForm() {
-  const [v, setV] = useState({ firstName: "", lastName: "", email: "", phone: "", phase: "", kw: "", voltage: "", faceHeight: "", faceWidth: "", ahuModel: "", controlType: "", notes: "", image: null });
+  const [v, setV] = useState({ firstName: "", lastName: "", email: "", phone: "", quantity: "", phase: "", kw: "", voltage: "", faceHeight: "", faceWidth: "", ahuModel: "", controlType: "", notes: "", image: null });
   const [step, setStep] = useState(1);
   const set = (k, val) => setV((p) => ({ ...p, [k]: val }));
   const canNext = v.firstName.trim() && v.lastName.trim() && v.email.trim() && v.phone.trim();
 
   const { status, errorMsg, canSubmit, onSubmit } = useSubmit({
     type: "battery",
-    requiredFields: [v.firstName, v.lastName, v.email, v.phone, v.phase],
+    requiredFields: [v.firstName, v.lastName, v.email, v.phone, parseQuantity(v.quantity) ?? "", v.phase],
     buildPayload: () => ({
       name: `${v.firstName} ${v.lastName}`,
       email: v.email,
       phone: v.phone,
+      quantity: parseQuantity(v.quantity),
       enquiry: [
         "Custom Build Enquiry: Electric Heater Battery",
         `Phase: ${v.phase}`,
@@ -335,6 +340,7 @@ function BatteryForm() {
       </div>
 
       <div className={step === 1 ? "hidden sm:contents" : "contents"}>
+        <QuantityField id="custom-build-quantity" value={v.quantity} onChange={(val) => set("quantity", val)} />
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Phase" required><Select value={v.phase} onChange={(val) => set("phase", val)} placeholder="Select phase…" options={["Single phase","Three phase"]} /></Field>
           <Field label="Supply voltage" optional><Select value={v.voltage} onChange={(val) => set("voltage", val)} placeholder="Select…" options={["230 V","400 V","415 V"]} /></Field>
@@ -365,18 +371,19 @@ function BatteryForm() {
 ══════════════════════════════════════════════════════════════════════════ */
 
 function FanForm({ fanType }) {
-  const [v, setV] = useState({ firstName: "", lastName: "", email: "", phone: "", duty: "Supply", airflow: "", airflowUnit: "m³/h", staticPressure: "", fanDiameter: "", speedControl: "", supplyVoltage: "", notes: "", image: null });
+  const [v, setV] = useState({ firstName: "", lastName: "", email: "", phone: "", quantity: "", duty: "Supply", airflow: "", airflowUnit: "m³/h", staticPressure: "", fanDiameter: "", speedControl: "", supplyVoltage: "", notes: "", image: null });
   const [step, setStep] = useState(1);
   const set = (k, val) => setV((p) => ({ ...p, [k]: val }));
   const canNext = v.firstName.trim() && v.lastName.trim() && v.email.trim() && v.phone.trim();
 
   const { status, errorMsg, canSubmit, onSubmit } = useSubmit({
     type: fanType === "EC" ? "ec-fan" : "axial-fan",
-    requiredFields: [v.firstName, v.lastName, v.email, v.phone],
+    requiredFields: [v.firstName, v.lastName, v.email, v.phone, parseQuantity(v.quantity) ?? ""],
     buildPayload: () => ({
       name: `${v.firstName} ${v.lastName}`,
       email: v.email,
       phone: v.phone,
+      quantity: parseQuantity(v.quantity),
       enquiry: [
         `Custom Build Enquiry: ${fanType} Fan`,
         `Duty: ${v.duty}`,
@@ -402,6 +409,7 @@ function FanForm({ fanType }) {
       </div>
 
       <div className={step === 1 ? "hidden sm:contents" : "contents"}>
+        <QuantityField id="custom-build-quantity" value={v.quantity} onChange={(val) => set("quantity", val)} />
         <Field label="Duty" required>
           <RadioGroup value={v.duty} onChange={(val) => set("duty", val)} options={["Supply", "Extract"]} />
         </Field>

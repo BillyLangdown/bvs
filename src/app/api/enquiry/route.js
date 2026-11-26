@@ -1,5 +1,6 @@
 import { sendProductEnquiryEmail } from "@/lib/email";
 import { verifyRecaptcha } from "@/lib/recaptcha";
+import { parseQuantity } from "@/lib/quantity";
 
 async function postToWebhook(payload) {
   const webhookUrl = process.env.FORMS_WEBHOOK_URL;
@@ -32,10 +33,18 @@ export async function POST(req) {
     const phone = String(body?.phone || "").trim();
     const enquiry = String(body?.enquiry || "").trim();
     const image = body?.image ?? null;
+    const quantity = parseQuantity(body?.quantity);
 
     if (!name || !email.includes("@") || !enquiry) {
       return Response.json(
         { error: "Please complete all required fields." },
+        { status: 400 },
+      );
+    }
+
+    if (quantity === null) {
+      return Response.json(
+        { error: "Please enter a quantity of 1 or more (whole numbers only)." },
         { status: 400 },
       );
     }
@@ -46,6 +55,7 @@ export async function POST(req) {
       email,
       company: company || null,
       phone: phone || null,
+      quantity,
       enquiry,
       imageAttached: image?.name || null,
     };

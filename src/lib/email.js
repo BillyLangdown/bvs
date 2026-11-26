@@ -84,9 +84,10 @@ export async function sendCareersEmail({ name, email, mobile, message, attachmen
   await getResend().emails.send(emailData);
 }
 
-export async function sendProductEnquiryEmail({ productSlug, name, email, company, phone, enquiry, imageAttached }) {
+export async function sendProductEnquiryEmail({ productSlug, quantity, name, email, company, phone, enquiry, imageAttached }) {
   const rows = [
     row("Product", productSlug),
+    row("Quantity", quantity),
     row("Name", name),
     row("Email", email),
     row("Phone", phone),

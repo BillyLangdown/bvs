@@ -3,6 +3,8 @@
 import { useState, useCallback } from "react";
 import { GoogleReCaptchaProvider, useGoogleReCaptcha } from "react-google-recaptcha-v3";
 import { FormPrivacyNote } from "./FormPrivacyNote";
+import { QuantityField } from "./QuantityField";
+import { parseQuantity } from "@/lib/quantity";
 
 const COUNTY_OPTIONS = [
   "South",
@@ -41,6 +43,7 @@ function ProductEnquiryFormInner({ productSlug, productName }) {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [county, setCounty] = useState("");
+  const [quantity, setQuantity] = useState("");
   const [product, setProduct] = useState(productName || "");
   const [message, setMessage] = useState(
     productName ? `I'd like to enquire about: ${productName}\n\n` : "",
@@ -57,6 +60,7 @@ function ProductEnquiryFormInner({ productSlug, productName }) {
     email.trim() &&
     phone.trim() &&
     message.trim() &&
+    parseQuantity(quantity) !== null &&
     status !== "loading";
 
   const onSubmit = useCallback(async (e) => {
@@ -75,12 +79,14 @@ function ProductEnquiryFormInner({ productSlug, productName }) {
           name: `${firstName.trim()} ${lastName.trim()}`,
           email: email.trim(),
           phone: phone.trim(),
+          quantity: parseQuantity(quantity),
           enquiry: [
             `Product: ${product}`,
+            `Quantity: ${parseQuantity(quantity)}`,
             county ? `Region: ${county}` : "",
             "",
             message.trim(),
-          ].filter((l, i) => l !== "" || i === 2).join("\n"),
+          ].filter((l, i) => l !== "" || i === 3).join("\n"),
         }),
       });
       const data = await res.json().catch(() => null);
@@ -90,7 +96,7 @@ function ProductEnquiryFormInner({ productSlug, productName }) {
       setStatus("error");
       setErrorMsg(err?.message || "Something went wrong. Please try calling us.");
     }
-  }, [executeRecaptcha, productSlug, firstName, lastName, email, phone, county, product, message]);
+  }, [executeRecaptcha, productSlug, firstName, lastName, email, phone, county, product, quantity, message]);
 
   if (status === "success") {
     return (
@@ -166,6 +172,7 @@ function ProductEnquiryFormInner({ productSlug, productName }) {
           <label className={labelClass}>Product</label>
           <input className={inputClass} value={product} onChange={(e) => setProduct(e.target.value)} />
         </div>
+        <QuantityField value={quantity} onChange={setQuantity} />
         <div>
           <label className={labelClass}>Brief Requirements / Message <span className="text-red-500">*</span></label>
           <textarea
